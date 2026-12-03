@@ -104,6 +104,7 @@
   #include <WebServer.h>
   #include <HTTPClient.h>
   #include <NetworkClientSecure.h>
+  #include <ESPmDNS.h>             // encontrar la S3 del cuarto (cuarto.local) para el bot compartido
   #include "certificados.h"        // raíces de api.telegram.org (bot de Telegram)
 #endif
 #include <Update.h>                // actualizar el firmware desde la app (OTA)
@@ -4646,6 +4647,115 @@ void tgRevisarMensajes() {
   if (g_tgOffset < 0) g_tgOffset = 0;             // no había nada pendiente
 }
 
+// ---------- Bot compartido con la S3 del cuarto (ESP32 Home) ----------
+// Telegram solo deja que UN aparato lea los mensajes del bot. Si en tu casa está la S3 del cuarto, ella
+// los lee y guarda los de la moto; aquí se los pedimos por la red local (GET /api/xof/tg/moto) y los
+// contestamos igual que siempre. Si la S3 no está, se lee Telegram directo como antes (nada cambia).
+RTC_DATA_ATTR uint32_t g_s3Ip = 0;            // última IP donde contestó la S3 (sobrevive al sueño)
+RTC_DATA_ATTR uint32_t g_s3Fallas = 0;        // intentos seguidos sin S3 (para no gastar batería buscándola)
+bool g_mdnsListo = false;
+
+// ---------- Estado de la moto a la casa por ESP-NOW ----------
+// Con el WiFi de casa conectado (mismo canal que la S3) manda un paquete de difusión con lo principal:
+// baterías, bloqueo, llave, km, temperatura y ubicación. La S3 lo pasa al ESP32 de la casa (panel, app,
+// Casa del iPhone). Va firmado con HMAC-SHA256 usando una clave derivada del token del bot (que solo
+// tienen la moto y la S3), así nadie puede inventar datos. No lleva órdenes: solo informa.
+#include "mbedtls/md.h"
+#include <esp_now.h>
+struct __attribute__((packed)) PaqueteMoto {
+  char magia[4];            // "XMOT"
+  uint8_t ver;              // 1
+  uint8_t banderas;         // b0 bloqueada, b1 llave puesta, b2 ubicación válida, b3 motor encendido
+  uint16_t vMoto_cv, vLipo_cv;   // centivolts (0 = sin dato)
+  int16_t temp_dc;          // décimas de °C (-32768 = sin dato)
+  uint16_t kmHoy_x10;
+  uint32_t odometro_x10;
+  int32_t lat_e6, lon_e6;
+  uint8_t lipoPct;          // 255 = sin dato
+  uint8_t reservado;
+  uint32_t contador;
+  uint8_t firma[8];         // HMAC-SHA256 truncado
+};
+RTC_DATA_ATTR uint32_t g_motoCont = 0;
+
+void s3EnviarEstado() {
+  if (WiFi.status() != WL_CONNECTED || !g_casa.token[0]) return;
+  PaqueteMoto p = {};
+  memcpy(p.magia, "XMOT", 4);
+  p.ver = 1;
+  double la = 0, lo = 0;
+  bool ub = ubicLeer(la, lo);
+  p.banderas = ((P.corteActivo || g_corteCaida) ? 1 : 0) | (datos.ignicion ? 2 : 0) | (ub ? 4 : 0) | (g_motorEnc ? 8 : 0);
+  p.vMoto_cv = isnan(datos.vMoto) ? 0 : (uint16_t)(datos.vMoto * 100);
+  p.vLipo_cv = isnan(datos.vLipo) ? 0 : (uint16_t)(datos.vLipo * 100);
+  p.temp_dc = isnan(datos.tempC) ? -32768 : (int16_t)(datos.tempC * 10);
+  p.kmHoy_x10 = (uint16_t)constrain(P.hoy.km * 10, 0, 65535);
+  p.odometro_x10 = (uint32_t)(P.odometro * 10);
+  p.lat_e6 = ub ? (int32_t)(la * 1e6) : 0;
+  p.lon_e6 = ub ? (int32_t)(lo * 1e6) : 0;
+  p.lipoPct = isnan(datos.vLipo) ? 255 : (uint8_t)constrain(porcentajeLipo(datos.vLipo), 0, 100);
+  p.contador = ++g_motoCont;
+  // clave = SHA256("xof-espnow|" + token); firma = HMAC(clave, paquete sin firma)
+  const mbedtls_md_info_t* sha = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
+  uint8_t clave[32], h[32];
+  String semilla = String("xof-espnow|") + g_casa.token;
+  mbedtls_md(sha, (const uint8_t*)semilla.c_str(), semilla.length(), clave);
+  mbedtls_md_hmac(sha, clave, sizeof clave, (const uint8_t*)&p, offsetof(PaqueteMoto, firma), h);
+  memcpy(p.firma, h, sizeof p.firma);
+
+  bool yaEstaba = false;
+#if USAR_LLAVERO
+  yaEstaba = txmoto::listo;               // el llavero ya prendió ESP-NOW
+#endif
+  if (!yaEstaba && esp_now_init() != ESP_OK) return;
+  static const uint8_t TODOS[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+  if (!esp_now_is_peer_exist(TODOS)) {
+    esp_now_peer_info_t pe = {};
+    memcpy(pe.peer_addr, TODOS, 6);
+    pe.channel = 0;                        // el canal actual (el de tu router)
+    pe.ifidx = WIFI_IF_STA;
+    esp_now_add_peer(&pe);
+  }
+  esp_now_send(TODOS, (const uint8_t*)&p, sizeof p);
+  if (!yaEstaba) { delay(20); esp_now_deinit(); }
+}
+
+/** true = la S3 maneja el bot (ya se atendieron las órdenes de la moto); false = leer Telegram directo. */
+bool s3Ordenes() {
+  s3EnviarEstado();                         // de paso, le cuenta a la casa cómo está la moto
+  if (WiFi.status() != WL_CONNECTED) return false;
+  if (g_s3Fallas >= 3 && (g_s3Fallas++ % 8) != 0) return false;   // sin S3: solo la busca 1 de cada 8 veces
+  IPAddress ip(g_s3Ip);
+  if (!g_s3Ip) {
+    if (!g_mdnsListo) g_mdnsListo = MDNS.begin("ft150ts");
+    ip = g_mdnsListo ? MDNS.queryHost("cuarto", 1500) : IPAddress();
+    if (ip == IPAddress()) { g_s3Fallas++; return false; }
+  }
+  HTTPClient http;
+  http.setConnectTimeout(1500);
+  http.setTimeout(2500);
+  if (!http.begin("http://" + ip.toString() + "/api/xof/tg/moto")) { g_s3Ip = 0; g_s3Fallas++; return false; }
+  int code = http.GET();
+  String r = code == 200 ? http.getString() : String("");
+  http.end();
+  if (code != 200 || r.indexOf("\"bot_en_s3\":true") < 0) { g_s3Ip = 0; g_s3Fallas++; return false; }
+  g_s3Ip = (uint32_t)ip;
+  g_s3Fallas = 0;
+  int i = r.indexOf("\"cmds\":[");
+  int fin = r.indexOf(']', i);
+  while (i >= 0) {                                  // ["/estado","/bloquear"]
+    int a = r.indexOf('"', i + 8);
+    if (a < 0 || a > fin) break;
+    int b = r.indexOf('"', a + 1);
+    if (b < 0 || b > fin) break;
+    String orden = r.substring(a + 1, b);
+    g_ultActividad = millis();
+    tgEnviar(tgResponder(orden));
+    i = b;
+  }
+  return true;
+}
+
 // Despertó por el reloj (estacionada): avisos y órdenes, y vuelve a apagar el WiFi
 void casaAlDespertar() {
   if (!tgListo()) return;
@@ -4656,7 +4766,7 @@ void casaAlDespertar() {
     if (baja) { tgEnviar("⚠️ Batería de la moto baja: " + String(v, 2) + " V. Despertaré cada 4 h para cuidarla."); g_tgAvisoBat = true; }
     else if (!isnan(v) && v > BAT_GUARDA_V + 0.4f) g_tgAvisoBat = false;
     guardianEnviar();
-    tgRevisarMensajes();
+    if (!s3Ordenes()) tgRevisarMensajes();   // con la S3 del cuarto, ella lee el bot
     semanaRevisarEnvio();
   }
 #if USAR_LLAVERO
@@ -4691,7 +4801,7 @@ void casaTick() {
   if (millis() - g_tgUltimo < 30000) return;
   g_tgUltimo = millis();
   guardianEnviar();
-  tgRevisarMensajes();
+  if (!s3Ordenes()) tgRevisarMensajes();     // con la S3 del cuarto, ella lee el bot
   semanaRevisarEnvio();
 }
 

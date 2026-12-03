@@ -20,11 +20,12 @@
 #include <driver/gpio.h>
 #include <sys/time.h>
 #include <time.h>
-#include "oled.h"
+#include "pantalla.h"   // TFT 2.01" (v2) u OLED 0.96" (v1): ver pantalla.h
 #include "cara.h"
 #include "enlace.h"
 #include "musica.h"
 #include "avisos.h"
+#include "casa.h"      // "ya llegué": aviso a la casa (clave aparte de la moto)
 
 #define VERSION "1.1"
 
@@ -892,7 +893,9 @@ void setup() {
   }
   randomSeed(esp_random());
 
+#if !USAR_TFT
   Wire.begin(PIN_SDA, PIN_SCL, 400000);
+#endif
   oled.begin();
   oled.brillo(BRILLOS[aj.brillo]);
   analogReadResolution(12);
@@ -930,6 +933,17 @@ void loop() {
   }
   if (ev != EV_NADA) tPantalla = t;
   manejar(ev);
+  casa::latido(ahoraS() ? ahoraS() : t / 1000, mvBat, enlace::ocupado());
+#if USAR_TFT && TFT_VERTICAL
+  if (pantallaOn) {                      // zonas a color de la pantalla vertical (solo repintan si cambian)
+    char hh[8] = "--:--";
+    if (rtcOk) { time_t a = time(nullptr); struct tm h; localtime_r(&a, &h); snprintf(hh, sizeof hh, "%02d:%02d", h.tm_hour, h.tm_min); }
+    oled.encabezado(hh, pctBat);
+    if (!enlace::hayEstado) oled.pie("MOTO: ?", Oled::rgb(150, 150, 150));
+    else if (motoBloqueada()) oled.pie("BLOQUEADA", Oled::rgb(255, 70, 70));
+    else oled.pie(motoLlaveOn() ? "MOTO LISTA" : "MOTO LIBRE", Oled::rgb(80, 230, 120));
+  }
+#endif
   if (modo == M_CONFIRMA && mantenido(1) > 2000) {
     bts[1].largo = true;
     modo = M_PAGINA;

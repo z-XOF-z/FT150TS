@@ -40,3 +40,7 @@ releases/respaldo_nvs_*.bin
 releases/respaldo_nvs_*.bin
 *.bak
 __pycache__/
+
+# clave de la casa (ESP32 Home) del llavero
+**/secreto_casa.h
+releases/respaldo_*.ino

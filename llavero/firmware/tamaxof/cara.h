@@ -1,7 +1,7 @@
 #pragma once
 // La carita de TamaXOF y su "vida" (comida, ánimo, energía).
 // Come kilómetros: cada km que rueda la moto con el llavero cerca lo alimenta.
-#include "oled.h"
+#include "pantalla.h"
 
 enum Expr : uint8_t { EX_NORMAL, EX_FELIZ, EX_DORMIDO, EX_ENOJADO, EX_TRISTE, EX_MAREADO, EX_SORPRESA, EX_AMOR };
 

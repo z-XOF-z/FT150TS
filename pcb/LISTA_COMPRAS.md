@@ -47,10 +47,12 @@ Todo se consigue en tiendas de electrónica en México (UNIT Electronics, AG Ele
 |---|---|---|
 | 10 | PC817 (optoacoplador DIP-4) | U9, U11–U16, U71–U73 |
 | 1 | MOSFET **IRF840** (500 V, TO-220; también sirve FQP8N60 de 600 V) | Q9, corte de chispa. **Solo si lo vas a usar** (junto con U15, R31, DZ1 y D8) |
-| 1 | LM2596T-5.0 (TO-220 de 5 patas). Si no lo encuentras, sirve el **LM2576T-5.0** (mismas patas), pero entonces la bobina va de **100µH 3A** | U2 |
+| 1 | LM2596T-5.0 (TO-220 de 5 patas). Si no lo encuentras, sirve el **LM2576T-5.0** (mismas patas), pero entonces la bobina va de **100µH 3A**. Si solo tienes el **LM2596T-ADJ**, también sirve con 2 resistencias (ver abajo) | U2 |
 | 4 | BC547 (sirve BC548 o 2N3904 **con otro orden de patas**: BC547 es C-B-E) | Q6, Q71, Q72, Q73 |
 | 2 | 2N7000 | Q7, Q8 |
 | 1 | BD140 | Q5 |
+
+> **LM2596T-ADJ en vez del -5.0 (U2):** la pata 4 (FEEDBACK) no se mete en su agujero: dóblala hacia afuera. En el agujero de la pata 4 (que en la placa va a +5V) suelda una resistencia de **1 kΩ** y su otro extremo a la pata 4 doblada. Entre la pata 4 y la pata 3 (GND) va una de **330 Ω**. Salen 1.23 × (1 + 1000/330) ≈ **4.96 V**. Mide TP2 **sin el ESP32 puesto** antes de seguir. Lo demás (L1 33µH, D7, C3, C4) no cambia.
 
 ## Otros
 

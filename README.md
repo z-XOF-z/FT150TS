@@ -103,6 +103,13 @@ arduino-cli compile --fqbn espressif:esp32:esp32s3:PartitionScheme=huge_app firm
 Desde la v1.4 cada tarjeta genera su propia clave de WiFi (se ve por USB al encender o con `wifi clave`) y los
 comandos delicados solo se aceptan de un teléfono vinculado. Detalles en [SEGURIDAD.md](SEGURIDAD.md).
 
+## Con la casa ([ESP32 Home](https://github.com/z-XOF-z/ESP32-Home))
+
+- **Bot de Telegram compartido:** Telegram solo deja que un aparato lea el bot. Si en casa está la S3 del cuarto, ella lee los mensajes y la moto se los pide por la red local; si no, la moto lee Telegram directo como siempre.
+- **Estado de la moto a la casa por ESP-NOW** (firmado con HMAC-SHA256): baterías, bloqueo, llave, km, temperatura y ubicación. Se ve en el panel, en MAX Pantalla y en la app Casa del iPhone. Solo informa: la casa no puede mandarle órdenes a la moto.
+- **Llavero TamaXOF "ya llegué":** con su propia clave de la casa (nunca la de la moto) avisa cada 5 min que estás cerca.
+- **Llavero v2 con pantalla a color:** TFT 2.01" (JD9853, 240×296) en [`llavero/firmware/tamaxof/tft.h`](llavero/firmware/tamaxof/tft.h), compatible con la interfaz de la OLED; placa de una cara en [`llavero/pcb_v2`](llavero/pcb_v2).
+
 ## Placa base y piezas 3D
 
 - **Placa base v2.3** para el ESP32-S3 N16R8 (10×10 cm, 2 capas, piezas de agujero de tiendas de México): guía de armado y conexiones a la moto en [`pcb/ARMADO.md`](pcb/ARMADO.md), esquemático en [PDF](pcb/esquematico/ft150ts_B_esquema.pdf), gerbers para JLCPCB en [`pcb/fabricar/B_JLCPCB`](pcb/fabricar/B_JLCPCB) y piezas en [`pcb/LISTA_COMPRAS.md`](pcb/LISTA_COMPRAS.md).
