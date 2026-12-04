@@ -54,6 +54,8 @@ Todo se consigue en tiendas de electrónica en México (UNIT Electronics, AG Ele
 
 > **LM2596T-ADJ en vez del -5.0 (U2):** la pata 4 (FEEDBACK) no se mete en su agujero: dóblala hacia afuera. En el agujero de la pata 4 (que en la placa va a +5V) suelda una resistencia de **1 kΩ** y su otro extremo a la pata 4 doblada. Entre la pata 4 y la pata 3 (GND) va una de **330 Ω**. Salen 1.23 × (1 + 1000/330) ≈ **4.96 V**. Mide TP2 **sin el ESP32 puesto** antes de seguir. Lo demás (L1 33µH, D7, C3, C4) no cambia.
 
+> **LM2576T-ADJ:** mismas patas y mismas 2 resistencias (1 kΩ arriba, 330 Ω abajo → ≈4.96 V). Lo único distinto: trabaja a 52 kHz, así que **L1 debe ser de 100µH** (2 A o más) en vez de 33µH. D7 (1N5822) y los capacitores se quedan igual.
+
 ## Otros
 
 | Cant. | Pieza | Dónde |
