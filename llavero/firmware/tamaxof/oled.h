@@ -68,6 +68,13 @@ class Oled {
   void despertar() { cmd(0x8D); cmd(0x14); cmd(0xAF); }
 
   void limpiar() { memset(buf, 0, sizeof buf); }
+  // Colores (solo los usa la TFT; aquí no hacen nada para que el mismo código sirva en las dos)
+  static uint16_t rgb(uint8_t, uint8_t, uint8_t) { return 0; }
+  void tinta(int, int, int, int, uint16_t) {}
+  void papel(int, int, int, int, uint16_t) {}
+  void colores(uint16_t, uint16_t) {}
+  void encabezado(const char*, int) {}
+  void pie(const char*, uint16_t) {}
 
   void px(int x, int y, bool on = true) {
     if ((unsigned)x >= W || (unsigned)y >= H) return;

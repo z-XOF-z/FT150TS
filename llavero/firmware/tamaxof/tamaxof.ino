@@ -27,7 +27,7 @@
 #include "avisos.h"
 #include "casa.h"      // "ya llegué": aviso a la casa (clave aparte de la moto)
 
-#define VERSION "1.1"
+#define VERSION "1.2"
 
 // --- Pines de la ESP32-C3 SuperMini (ver llavero/pcb). En la C3 solo GPIO0-5 despiertan del sueño
 // profundo y solo GPIO0-4 leen voltaje: por eso los botones, la vibración y la pila van ahí.
@@ -457,8 +457,13 @@ void puntosPagina() {
 }
 
 void titulo(const char* t) {
+#if USAR_TFT
+  oled.rellenar(0, 0, 128, 8);   // 8 px: cabe justo en su fila de color
+  oled.texto(2, 0, t, 1, false);
+#else
   oled.rellenar(0, 0, 128, 10);
   oled.texto(2, 1, t, 1, false);
+#endif
 }
 
 void dibujarReloj() {
@@ -691,6 +696,141 @@ void dibujarCrono() {
   oled.centrado(54, cronoCorre ? "OK: parar" : "OK: correr  DER: 0");
 }
 
+// ---------------------------------------------------------------------
+// Colores (TFT v2). Las pantallas se dibujan en 1 bit y aquí se pinta cada zona de 8x8:
+// tinta = lo prendido. En la OLED (v1) estas llamadas no hacen nada.
+#define RGB Oled::rgb
+const uint16_t C_BLANCO = RGB(255, 255, 255), C_GRIS = RGB(125, 135, 160), C_NAR = RGB(255, 140, 0),
+               C_CIAN = RGB(0, 200, 255), C_VERDE = RGB(40, 220, 90), C_AMAR = RGB(255, 210, 0),
+               C_ROJO = RGB(255, 60, 60), C_ROSA = RGB(255, 90, 170), C_VIOLETA = RGB(170, 120, 255),
+               C_FONDO = RGB(16, 24, 48);
+
+uint16_t colorNivel(float f) { return f < 0.25f ? C_ROJO : f < 0.5f ? C_AMAR : C_VERDE; }
+uint16_t colorVolts(int cV) { return cV < 0 ? C_GRIS : cV >= 1220 ? C_VERDE : cV >= 1180 ? C_AMAR : C_ROJO; }
+
+void colorTitulo(uint16_t c = C_NAR) { oled.tinta(0, 0, 128, 8, c); }
+
+void colorPagina() {
+  switch (pag) {
+    case PG_CARA: {
+      Expr e = cara.actual();
+      uint16_t c = e == EX_FELIZ || e == EX_AMOR ? C_AMAR : e == EX_ENOJADO ? C_ROJO : e == EX_TRISTE ? C_CIAN
+                 : e == EX_DORMIDO ? C_VIOLETA : e == EX_MAREADO ? C_VERDE : e == EX_SORPRESA ? C_NAR : C_BLANCO;
+      if (e == EX_AMOR) c = C_ROSA;
+      oled.tinta(0, 0, 128, 64, c);
+      if (pctBat < 15) oled.tinta(112, 0, 16, 8, C_ROJO);
+      break;
+    }
+    case PG_RELOJ:
+      oled.tinta(0, 8, 128, 32, C_BLANCO);
+      oled.tinta(0, 40, 128, 8, C_CIAN);
+      oled.tinta(0, 48, 128, 16, C_GRIS);
+      oled.tinta(0, 48, 16, 16, colorNivel(pctBat / 100.0f));
+      break;
+    case PG_TABLERO: {
+      if (!enlace::teleViva()) { colorTitulo(); oled.tinta(0, 16, 128, 48, C_GRIS); break; }
+      const TxTele& t = enlace::tele;
+      int tc = t.temp10 == INT16_MIN ? -1 : t.temp10 / 10;
+      oled.tinta(0, 0, 40, 8, tc < 0 ? C_GRIS : tc > 105 ? C_ROJO : tc > 95 ? C_AMAR : C_VERDE);
+      oled.tinta(40, 0, 48, 8, t.gas < 0 ? C_GRIS : colorNivel(t.gas / 100.0f));
+      oled.tinta(88, 0, 40, 8, colorVolts(t.vMoto_cV));
+      oled.tinta(0, 8, 96, 32, C_BLANCO);
+      oled.tinta(96, 8, 32, 32, C_AMAR);                       // marcha
+      oled.tinta(0, 40, 72, 16, C_VERDE);                      // RPM: verde, amarillo, rojo
+      oled.tinta(72, 40, 32, 16, C_AMAR);
+      oled.tinta(104, 40, 24, 16, C_ROJO);
+      oled.tinta(0, 56, 80, 8, C_GRIS);
+      bool mal = t.tipoAlerta == TA_MOTO || (t.flags & (EF_APAGADO | EF_BLOQ));
+      oled.tinta(80, 56, 48, 8, mal ? C_ROJO : C_AMAR);
+      break;
+    }
+    case PG_MOTO: {
+      colorTitulo();
+      oled.tinta(0, 8, 128, 16, C_GRIS);
+      if (!enlace::hayEstado) break;
+      const TxEstado& e = enlace::estado;
+      oled.tinta(0, 24, 80, 8, (e.flags & (EF_APAGADO | EF_BLOQ)) ? C_ROJO : C_VERDE);
+      oled.tinta(80, 24, 48, 8, (e.flags & EF_LLAVE) ? C_VERDE : C_AMAR);
+      oled.tinta(0, 32, 64, 8, colorVolts(e.vMoto_cV));
+      oled.tinta(64, 32, 64, 8, e.gas < 0 ? C_GRIS : colorNivel(e.gas / 100.0f));
+      oled.tinta(0, 40, 128, 8, C_BLANCO);
+      oled.tinta(0, 48, 128, 16, C_GRIS);
+      break;
+    }
+    case PG_AVISOS:
+      colorTitulo(nAvisos ? C_ROJO : C_NAR);
+      oled.tinta(0, 8, 128, 56, nAvisos ? C_BLANCO : C_GRIS);
+      for (uint8_t k = 0; k < min<uint8_t>(nAvisos, 4); k++)
+        oled.tinta(0, 13 + k * 12, 8, 8, avisoN(k).tipo == TA_TEL ? C_CIAN : C_ROJO);
+      break;
+    case PG_MUSICA: colorTitulo(); oled.tinta(0, 16, 128, 16, C_VIOLETA); oled.tinta(0, 40, 128, 24, C_GRIS); break;
+    case PG_MASCOTA:
+      colorTitulo();
+      oled.tinta(48, 8, 80, 8, C_NAR);       // comida
+      oled.tinta(48, 16, 80, 16, C_ROSA);    // ánimo
+      oled.tinta(48, 32, 80, 16, C_VERDE);   // energía
+      oled.tinta(0, 48, 128, 16, C_CIAN);
+      break;
+    case PG_EXTRAS: case PG_AJUSTES: colorTitulo(); oled.tinta(0, 8, 128, 56, C_CIAN); break;
+  }
+  if (pag != PG_CARA && pag != PG_TABLERO) {   // puntitos: el de esta página en naranja
+    oled.tinta(0, 56, 128, 8, C_GRIS);
+    oled.tinta(64 - N_PAG * 4 + pag * 8, 56, 4, 8, C_NAR);
+  }
+}
+
+void colorear() {
+  switch (modo) {
+    case M_LISTA: {
+      colorTitulo();
+      int primero = lista.sel > 3 ? lista.sel - 3 : 0;
+      oled.tinta(0, 12 + (lista.sel - primero) * 12, 128, 11, C_CIAN);
+      break;
+    }
+    case M_MUSICA: colorTitulo(); oled.tinta(0, 8, 128, 16, musica::conectado ? C_VERDE : C_AMAR);
+                   oled.tinta(0, 24, 128, 16, C_VIOLETA); oled.tinta(0, 40, 128, 24, C_GRIS); break;
+    case M_CRONO: colorTitulo(); oled.tinta(0, 16, 128, 32, cronoCorre ? C_VERDE : C_BLANCO); oled.tinta(0, 48, 128, 16, C_GRIS); break;
+    case M_DADO: oled.tinta(40, 8, 48, 48, C_ROJO); oled.tinta(0, 56, 128, 8, C_GRIS); break;
+    case M_JUEGO:
+      oled.tinta(8, 0, 24, 64, C_AMAR);       // tú
+      oled.tinta(32, 8, 96, 56, C_ROJO);      // obstáculos
+      oled.tinta(96, 0, 32, 8, C_BLANCO);     // puntos
+      if (!jg.vivo) oled.tinta(8, 8, 112, 40, C_BLANCO);
+      break;
+    case M_PIN: colorTitulo(); oled.tinta(16, 16, 96, 32, C_CIAN); oled.tinta(0, 48, 128, 16, C_GRIS); break;
+    case M_CONFIRMA: colorTitulo(C_ROJO); oled.tinta(0, 8, 128, 32, C_AMAR); oled.tinta(0, 40, 128, 16, C_ROJO); break;
+    case M_INFO: colorTitulo(); oled.tinta(0, 8, 128, 56, C_GRIS); break;
+    case M_ALERTA: {
+      bool tel = avisoN(avisoVer).tipo == TA_TEL;
+      oled.tinta(0, 0, 128, 32, tel ? C_CIAN : C_ROJO);
+      oled.tinta(0, 32, 128, 8, C_AMAR);
+      oled.tinta(0, 40, 128, 16, C_BLANCO);
+      oled.tinta(0, 56, 128, 8, C_GRIS);
+      break;
+    }
+    case M_PAGINA: colorPagina(); break;
+    default: break;
+  }
+  if (gestoEnCurso() >= 0) { oled.tinta(0, 8, 128, 48, C_NAR); oled.tinta(8, 24, 112, 16, C_ROJO); }
+  if ((int32_t)(millis() - tMsgFin) < 0 && modo != M_LINTERNA) oled.tinta(0, 24, 128, 16, C_AMAR);
+}
+
+// Arriba la hora y la pila; abajo cómo está la moto (solo TFT vertical)
+void encabezadoYPie() {
+  char h[8] = "--:--";
+  if (rtcOk) { time_t t = time(nullptr); struct tm x; gmtime_r(&t, &x); snprintf(h, sizeof h, "%02d:%02d", x.tm_hour, x.tm_min); }
+  oled.encabezado(h, pctBat);
+  char p[24];
+  uint16_t c;
+  if (nAvisos) { snprintf(p, sizeof p, "%u AVISO%s", nAvisos, nAvisos == 1 ? "" : "S"); c = C_ROJO; }
+  else if (!enlace::hayEstado) { strcpy(p, "SIN MOTO"); c = C_GRIS; }
+  else if (enlace::estado.flags & EF_APAGADO) { strcpy(p, "MOTOR CORTADO"); c = C_ROJO; }
+  else if (enlace::estado.flags & EF_BLOQ) { strcpy(p, "BLOQUEADA"); c = C_ROJO; }
+  else if (!(enlace::estado.flags & EF_LLAVE)) { strcpy(p, "PRESTADA"); c = C_AMAR; }
+  else { strcpy(p, "MOTO OK"); c = C_VERDE; }
+  oled.pie(p, c);
+}
+
 void dibujar() {
   oled.limpiar();
   switch (modo) {
@@ -730,6 +870,8 @@ void dibujar() {
     oled.marco(x, 24, w, 15);
     oled.texto(x + 4, 28, msg);
   }
+  colorear();
+  encabezadoYPie();
   oled.mostrar();
 }
 
@@ -897,6 +1039,7 @@ void setup() {
   Wire.begin(PIN_SDA, PIN_SCL, 400000);
 #endif
   oled.begin();
+  oled.colores(C_BLANCO, C_FONDO);
   oled.brillo(BRILLOS[aj.brillo]);
   analogReadResolution(12);
   leerBateria();

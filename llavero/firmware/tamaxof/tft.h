@@ -70,8 +70,15 @@ static const uint8_t FUENTE[] PROGMEM = {
 class Oled {
  public:
   static const int W = 128, H = 64;
+  static const int CW = W / 8, CH = H / 8;      // celdas de color de 8x8 (16 x 8)
   uint8_t buf[W * H / 8];
   uint16_t frente = 0xFFFF, fondo = 0x0000;     // RGB565
+  // Color de cada celda de 8x8: "tinta" para lo prendido y "papel" para lo apagado.
+  // Así las pantallas de siempre (dibujadas en 1 bit) salen a color pintando zonas después de dibujar.
+  uint16_t tinta_[CW * CH], papel_[CW * CH];
+
+  void tinta(int x, int y, int w, int h, uint16_t c) { zona(tinta_, x, y, w, h, c); }
+  void papel(int x, int y, int w, int h, uint16_t c) { zona(papel_, x, y, w, h, c); }
 
   bool begin(uint8_t = 0) {
     pinMode(TFT_CS, OUTPUT); digitalWrite(TFT_CS, HIGH);
@@ -143,13 +150,16 @@ class Oled {
   // Arriba y abajo quedan libres para encabezado() y pie() a color.
   void mostrar() {
     static uint8_t antes[W * H / 8];
-    static uint16_t fAntes = 1, bAntes = 1;
-    bool todo = fAntes != frente || bAntes != fondo;
-    fAntes = frente; bAntes = fondo;
+    static uint16_t tAntes[CW * CH], pAntes[CW * CH];
+    static bool primera = true;
     uint16_t linea[TFT_ANCHO];
     for (int pag = 0; pag < H / 8; pag++) {
-      if (!todo && !memcmp(&antes[pag * W], &buf[pag * W], W)) continue;
+      bool igual = !primera && !memcmp(&antes[pag * W], &buf[pag * W], W) &&
+                   !memcmp(&tAntes[pag * CW], &tinta_[pag * CW], CW * 2) && !memcmp(&pAntes[pag * CW], &papel_[pag * CW], CW * 2);
+      if (igual) continue;
       memcpy(&antes[pag * W], &buf[pag * W], W);
+      memcpy(&tAntes[pag * CW], &tinta_[pag * CW], CW * 2);
+      memcpy(&pAntes[pag * CW], &papel_[pag * CW], CW * 2);
       ventana(0, BANDA_Y + pag * 15, TFT_ANCHO, 15);
       SPI.beginTransaction(SPISettings(40000000, MSBFIRST, SPI_MODE0));
       digitalWrite(TFT_DC, HIGH);
@@ -157,7 +167,8 @@ class Oled {
       for (int dy = 0; dy < 15; dy++) {
         int b = dy * 8 / 15;                     // renglón del lienzo dentro de la página
         for (int x = 0; x < TFT_ANCHO; x++) {
-          uint16_t c = (buf[pag * W + x * 8 / 15] >> b) & 1 ? frente : fondo;
+          int cx = x * 8 / 15, cel = pag * CW + (cx >> 3);
+          uint16_t c = (buf[pag * W + cx] >> b) & 1 ? tinta_[cel] : papel_[cel];
           linea[x] = (c >> 8) | (c << 8);
         }
         SPI.writeBytes((uint8_t*)linea, sizeof linea);
@@ -165,6 +176,7 @@ class Oled {
       digitalWrite(TFT_CS, HIGH);
       SPI.endTransaction();
     }
+    primera = false;
   }
 
   // Texto a color directo en la pantalla (fuera del lienzo). x = -1 lo centra.
@@ -237,20 +249,24 @@ class Oled {
   void mostrar() {
     const int x0 = (TFT_ANCHO - W * 2) / 2, y0 = (TFT_ALTO - H * 2) / 2;
     static uint8_t antes[W * H / 8];
-    static uint16_t fAntes = 1, bAntes = 1;
-    bool todo = fAntes != frente || bAntes != fondo;
-    fAntes = frente; bAntes = fondo;
+    static uint16_t tAntes[CW * CH], pAntes[CW * CH];
+    static bool primera = true;
     uint16_t linea[W * 2];
     for (int pag = 0; pag < H / 8; pag++) {
-      if (!todo && !memcmp(&antes[pag * W], &buf[pag * W], W)) continue;   // este bloque de 8 renglones no cambió
+      bool igual = !primera && !memcmp(&antes[pag * W], &buf[pag * W], W) &&
+                   !memcmp(&tAntes[pag * CW], &tinta_[pag * CW], CW * 2) && !memcmp(&pAntes[pag * CW], &papel_[pag * CW], CW * 2);
+      if (igual) continue;   // este bloque de 8 renglones no cambió
       memcpy(&antes[pag * W], &buf[pag * W], W);
+      memcpy(&tAntes[pag * CW], &tinta_[pag * CW], CW * 2);
+      memcpy(&pAntes[pag * CW], &papel_[pag * CW], CW * 2);
       ventana(x0, y0 + pag * 16, W * 2, 16);
       SPI.beginTransaction(SPISettings(40000000, MSBFIRST, SPI_MODE0));
       digitalWrite(TFT_DC, HIGH);
       digitalWrite(TFT_CS, LOW);
       for (int b = 0; b < 8; b++) {
         for (int x = 0; x < W; x++) {
-          uint16_t c = (buf[pag * W + x] >> b) & 1 ? frente : fondo;
+          int cel = pag * CW + (x >> 3);
+          uint16_t c = (buf[pag * W + x] >> b) & 1 ? tinta_[cel] : papel_[cel];
           c = (c >> 8) | (c << 8);
           linea[2 * x] = linea[2 * x + 1] = c;
         }
@@ -260,13 +276,17 @@ class Oled {
       digitalWrite(TFT_CS, HIGH);
       SPI.endTransaction();
     }
+    primera = false;
   }
 
   void encabezado(const char*, int) {}
   void pie(const char*, uint16_t) {}
 #endif
 
-  void limpiar() { memset(buf, 0, sizeof buf); }
+  void limpiar() {
+    memset(buf, 0, sizeof buf);
+    for (int i = 0; i < CW * CH; i++) { tinta_[i] = frente; papel_[i] = fondo; }
+  }
   void px(int x, int y, bool on = true) {
     if (x < 0 || y < 0 || x >= W || y >= H) return;
     if (on) buf[x + (y / 8) * W] |= 1 << (y & 7); else buf[x + (y / 8) * W] &= ~(1 << (y & 7));
@@ -332,6 +352,15 @@ class Oled {
 
  private:
   uint8_t _brillo = 0xCF;
+
+  // pinta las celdas de 8x8 que toca el rectángulo (en coordenadas del lienzo 128x64)
+  void zona(uint16_t* m, int x, int y, int w, int h, uint16_t c) {
+    if (w <= 0 || h <= 0) return;
+    int c0 = max(0, x >> 3), c1 = min(CW - 1, (x + w - 1) >> 3);
+    int f0 = max(0, y >> 3), f1 = min(CH - 1, (y + h - 1) >> 3);
+    for (int f = f0; f <= f1; f++)
+      for (int k = c0; k <= c1; k++) m[f * CW + k] = c;
+  }
 
   void comando(uint8_t c, const uint8_t* d, uint8_t n) {
     SPI.beginTransaction(SPISettings(40000000, MSBFIRST, SPI_MODE0));
