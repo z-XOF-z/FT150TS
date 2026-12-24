@@ -41,7 +41,7 @@ Alternativa a imprimir el socket: el patrón AMPS (30 × 38 mm) de la bandeja ac
 
 Por la foto es una base de manubrio con U-bolt tipo RAM (como RAM-B-231U / RAM-231U). Los tamaños estándar
 ([RAM](https://www.ram-mount.co.uk/products/ram-231-1u)): **B = 25.4 mm (1")**, C = 38.1 mm (1.5"). El script viene en
-**25.4 mm**. **Medida de Andrew: 24.5 mm** → `bola_d = 24.5`. Puede ser un clon de 25 mm o una B de 1" medida con
+**25.4 mm**. **Medida de XOF: 24.5 mm** → `bola_d = 24.5`. Puede ser un clon de 25 mm o una B de 1" medida con
 la goma algo aplastada: el socket aguanta ±1 mm (las mitades tienen 2 mm de recorrido). Si el cuello mide más de 13 mm,
 sube `cuello_d`.
 
@@ -77,7 +77,7 @@ Si se necesitara más precisión que la del FDM: resina (SLA, ±0.05 mm) o impri
 | Temperatura | Se ablanda ~75–80 °C | Se ablanda ~95–100 °C |
 | Vibración | Más tenaz (menos frágil) | Buena |
 | Impresión | Fácil, sin encierro | Necesita encierro y ventilación (olor, se tuerce) |
-| Para la moto | Bien para probar | **Recomendado para la versión final** (estacionada al sol en Nayarit) |
+| Para la moto | Bien para probar | **Recomendado para la versión final** (estacionada al sol) |
 
 ## Tu impresora: Creality Ender-3 V3 SE
 - Cama de 220 × 220 mm: la pieza más grande (bandeja, 183.5 × 81.1) cabe sin problema.

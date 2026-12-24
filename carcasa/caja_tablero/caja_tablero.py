@@ -33,7 +33,7 @@ holgura = 0.6             # holgura placa-pared por lado
 pared = 2.0
 piso = 2.0
 poste_alto = 2.5          # separación piso-placa (patitas soldadas y cortadas por abajo)
-libre_sobre_pcb = 22.0    # pieza más alta medida por Andrew: 21 mm + 1 mm
+libre_sobre_pcb = 22.0    # pieza más alta medida por XOF: 21 mm + 1 mm
 tapa_t = 2.5
 radio_esquina = 4.0
 
@@ -49,7 +49,7 @@ m3_piloto = 2.6           # agujero piloto para que el tornillo muerda el plást
 avellanado_d = 6.4        # cabeza avellanada M3
 poste_d = 7.0             # poste y columna
 
-# Birlos del asiento M6 (medidos por Andrew con vernier)
+# Birlos del asiento M6 (medidos por XOF con vernier)
 birlo_x = 53.0            # +-53 mm (106 entre centros); con la ranura de +-3 entran de 100 a 112
 birlo_y = 24.9            # +-24.9 mm a lo largo
 ranura = (6.6 + 6.0, 6.6 + 3.0)

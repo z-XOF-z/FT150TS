@@ -156,7 +156,7 @@ object RutinasLogica {
         return PrediccionRutina(destino, p.duracionMin, llegada, entrada, entrada?.let { it - llegada })
     }
 
-    /** Horario de la escuela de Andrew (grupo IE-4-2, sep–dic 2026): lunes 7:00, martes a viernes 7:50. */
+    /** Horario de la escuela de XOF (grupo IE-4-2, sep–dic 2026): lunes 7:00, martes a viernes 7:50. */
     val HORARIO_ESCUELA = listOf(EntradaHorario(1, 7 * 60)) + (2..5).map { EntradaHorario(it, 7 * 60 + 50) }
 
     fun hhmm(min: Int): String { val m = ((min % 1440) + 1440) % 1440; return "%d:%02d".format(m / 60, m % 60) }

@@ -40,7 +40,7 @@ import kotlin.math.sin
 import kotlin.math.tan
 
 /**
- * Tablero "Telemetría Morada" (v3.10): recreación del concepto de Andrew "168 · 5" (barra de RPM horizontal, columna
+ * Tablero "Telemetría Morada" (v3.10): recreación del concepto de XOF "168 · 5" (barra de RPM horizontal, columna
  * de temperaturas, tacómetro circular con la marcha adentro, la velocidad dominante sin tarjeta, radar de fuerza G en
  * rombo, medidor vertical y tres paneles abajo), con su paleta (#08040F, #10091D, #C72BFF, #A347FF, #F04DFF, #F5F1FF,
  * #B7A9C9, #FF515B, #70FF93).

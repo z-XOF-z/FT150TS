@@ -46,7 +46,7 @@ ventana_largo = 88.0
 usb_y = (-13.0, 7.0)                      # USB del ESP32 en la pared izquierda (coordenadas de la caja)
 usb_z1 = poste_alto + pcb_t + 15.0
 
-# Birlos del asiento (medidos por Andrew: 110 mm a lo ancho; a lo largo ~51 mm, calculado del escaneo)
+# Birlos del asiento (medidos por XOF: 110 mm a lo ancho; a lo largo ~51 mm, calculado del escaneo)
 birlo_x = 55.0            # +-55 mm desde el centro, a lo ancho (eje X)
 birlo_y = 25.5            # +-25.5 mm a lo largo (eje Y), estimado: por eso las ranuras son largas
 ranura = (8.6 + 4.0, 8.6 + 10.0)   # M6 u M8 con +-2 mm a lo ancho y +-5 mm a lo largo

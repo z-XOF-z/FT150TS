@@ -31,7 +31,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Pantallas de inicio neón (v3.10), de los conceptos de Andrew:
+ * Pantallas de inicio neón (v3.10), de los conceptos de XOF:
  *  1 Potencia: "FT150TS" con barrido, "POTENCIA EN CADA KILÓMETRO", rayos de luz en diagonal y barra de carga.
  *  2 Ride mode: casco en neón, "RIDE MODE", cuatro íconos que se van encendiendo (casco, ajustes, Bluetooth, teléfono)
  *    y "CONECTANDO…".

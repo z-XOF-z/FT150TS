@@ -16,4 +16,4 @@ App Android (`app/`, Kotlin + Compose, paquete `com.xof.ft150ts`) + firmware ESP
 - No dejar el modo demo prendido; `MODO_SIMULADOR = 0` en la moto.
 - Root solo con lo necesario, en lista permitida y reversible; no desactivar SELinux ni tocar el bootloader.
 - Piezas de las placas: solo las que se consiguen en tiendas de México (nada exclusivo de AliExpress).
-- Responder a Andrew en español.
+- Responder a XOF en español.

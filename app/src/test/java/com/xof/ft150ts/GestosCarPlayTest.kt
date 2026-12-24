@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Con recortes de capturas reales del CarPlay de Andrew en el POCO F4 (filas 870–1079 de la pantalla). */
+/** Con recortes de capturas reales del CarPlay de XOF en el POCO F4 (filas 870–1079 de la pantalla). */
 class GestosCarPlayTest {
     private val area = intArrayOf(0, 191, 2400, 1085)      // donde se dibuja CarPlay (Máximo, escala 0.6102)
 
@@ -51,7 +51,7 @@ class GestosCarPlayTest {
         assertEquals(PAGINA_MOTO, GestosCarPlayLogica.destino(PaginaCarPlay.ULTIMA_APPS, PaginaCarPlay.ULTIMA_APPS, -900, 10, w, 300))
         // Del mapa a Widgets (CarPlay sí se movió): nada
         assertNull(GestosCarPlayLogica.destino(PaginaCarPlay.OTRA, PaginaCarPlay.WIDGETS, 900, 0, w, 300))
-        // Un deslizamiento corto de verdad (357 px, sacado del registro de Andrew en v3.9.0) ya cuenta
+        // Un deslizamiento corto de verdad (357 px, sacado del registro de XOF en v3.9.0) ya cuenta
         assertEquals(PAGINA_TABLERO, GestosCarPlayLogica.destino(PaginaCarPlay.WIDGETS, PaginaCarPlay.WIDGETS, 357, 63, w, 75))
         // Corto, vertical o lento: nada
         assertNull(GestosCarPlayLogica.destino(PaginaCarPlay.WIDGETS, PaginaCarPlay.WIDGETS, 200, 0, w, 300))

@@ -1,5 +1,5 @@
 .title KiCad schematic
-.include "C:/Users/xbox4/Downloads/FT150TS-App-v3.0/pcb/simulacion/modelos.lib"
+.include "../modelos.lib"
 .tran 10u 20m
 V1 /ENT GND PWL( 0 0 20m 16 ) 
 R120 /ENT /OPT_A 1.5k

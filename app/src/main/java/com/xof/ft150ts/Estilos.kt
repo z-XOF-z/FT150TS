@@ -117,10 +117,10 @@ object Estilos {
         0xFFFF2D2D, 0xFFFFFFFF, 0xFF0E0E10, 0xFF19191C, 0xFF2C2C30,
         FormaEstilo.CORTE, 12f, 1f, DecoEstilo.LIBREA, FondoEstilo.CUADROS, "livery de carreras (moto)")
 
-    /** v3.10: los colores del tablero Racing Morado (concepto de Andrew) en toda la app. */
+    /** v3.10: los colores del tablero Racing Morado (concepto de XOF) en toda la app. */
     val RACING = EstiloTema("RACING", "Racing Morado", "El morado de tu tablero",
         0xFFC42CFF, 0xFFFF45E8, 0xFF0E0819, 0xFF170D26, 0xFF8D37FF,
-        FormaEstilo.REDONDA, 14f, 1.5f, DecoEstilo.NEON, FondoEstilo.NEGRO, "concepto racing HUD de Andrew")
+        FormaEstilo.REDONDA, 14f, 1.5f, DecoEstilo.NEON, FondoEstilo.NEGRO, "concepto racing HUD de XOF")
 
     // ---------------- v3.13: estilos nuevos ----------------
     // Del catálogo de UI UX Pro Max 2.13 (liquid-glass, material-3-expressive, terminal-cli, bauhaus, hud-sci-fi-fui) y

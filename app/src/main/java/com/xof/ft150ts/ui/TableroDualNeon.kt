@@ -41,7 +41,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Tablero "Dual Neón" (v3.10): recreación del concepto de Andrew con velocímetro hexagonal cian al centro, la "N" en
+ * Tablero "Dual Neón" (v3.10): recreación del concepto de XOF con velocímetro hexagonal cian al centro, la "N" en
  * su pestaña, arco de RPM multicolor a la izquierda, gasolina en arco rojo a la derecha, cuatro paneles rojos abajo con
  * la línea roja del borde, y a los lados los botones (inicio, MODO RACE, PRCXE, LAUNCH) y las dos crucetas.
  * Paleta de su especificación: #080812, #100D1B, #00DFFF, #176BFF, #FF303F, #D91F35, #54FF70, #A34AFF, #F8F8FF, #C9C6D5.

@@ -145,21 +145,21 @@ Decisiones:
 **Run ▶**. Instala la variante debug encima de la que ya tienes, sin borrar datos (ver abajo).
 
 - JDK: Android Studio trae Java 25, y Gradle 8.11 / Kotlin 2.1 no corren en él. `gradle/gradle-daemon-jvm.properties`
-  le dice a Gradle que use un JDK 21, que encuentra solo (en esta PC: `C:\Users\xbox4\.jdks\jbr-21.0.11`). Probado
+  le dice a Gradle que use un JDK 21, que encuentra solo (en esta PC: `C:\Users\<usuario>\.jdks\jbr-21.0.11`). Probado
   con `JAVA_HOME` apuntando al Java 25 de Android Studio: compila. Si Android Studio dice que no encuentra un JDK 21:
   Settings → Build, Execution, Deployment → Build Tools → Gradle → **Gradle JDK** → `jbr-21`.
 - No se cambió ninguna versión de Gradle, AGP, Kotlin ni SDK.
 
 **Línea de comandos (Git Bash):**
 ```bash
-cd /c/Users/xbox4/Downloads/FT150TS-App-v3.0
+cd /c/Users/<usuario>/Downloads/FT150TS-App-v3.0
 ./gradlew :app:testDebugUnitTest :app:lintDebug          # pruebas y análisis
 ./gradlew :app:installDebug                               # compila e instala la variante debug (= Run)
 # o la versión optimizada:
 ./gradlew :app:assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
-`adb` está en `C:\Users\xbox4\AppData\Local\Android\Sdk\platform-tools\adb.exe`.
+`adb` está en `C:\Users\<usuario>\AppData\Local\Android\Sdk\platform-tools\adb.exe`.
 
 ## Actualizar sin perder datos
 

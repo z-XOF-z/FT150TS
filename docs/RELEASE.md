@@ -1,7 +1,7 @@
 # Release, instalación y actualización de FT150TS
 
 Versión actual: **3.4** (versionCode 33, publicada en GitHub como estable el 2026-10-18) · paquete `com.xof.ft150ts` · firma SHA-256 `3efd04bd…ab65` (llave debug de
-la PC de desarrollo: `C:\Users\xbox4\.android\debug.keystore`).
+la PC de desarrollo: `C:\Users\<usuario>\.android\debug.keystore`).
 
 ## 1. Abrir y correr desde Android Studio
 
@@ -22,7 +22,7 @@ firma. La app se abre sola.
   Variants → app → release).
 - **Terminal (Git Bash):**
   ```bash
-  cd /c/Users/xbox4/Downloads/FT150TS-App-v3.0
+  cd /c/Users/<usuario>/Downloads/FT150TS-App-v3.0
   ./gradlew :app:testDebugUnitTest :app:assembleRelease
   cp app/build/outputs/apk/release/app-release.apk releases/FT150TS-v3.2.apk
   ```
@@ -31,7 +31,7 @@ anterior de esta PC.
 
 > **Ojo con la llave:** `debug.keystore` es la única llave que puede actualizar tus instalaciones. Si la pierdes (o
 > compilas en otra PC sin copiarla), Android obliga a desinstalar y se pierden los datos. Haz una copia de
-> `C:\Users\xbox4\.android\debug.keystore` en un lugar seguro. **No la subas a GitHub** (`.gitignore` ya la excluye).
+> `C:\Users\<usuario>\.android\debug.keystore` en un lugar seguro. **No la subas a GitHub** (`.gitignore` ya la excluye).
 
 ## 3. Instalar o actualizar en el teléfono
 

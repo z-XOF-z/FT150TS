@@ -1,5 +1,5 @@
 .title KiCad schematic
-.include "C:/Users/xbox4/Downloads/FT150TS-App-v3.0/pcb/simulacion/modelos.lib"
+.include "../modelos.lib"
 .tran 5u 25m
 V1 /GPIO GND PULSE( 0 3.3 1m 1u 1u 10m 25m ) 
 R711 /GPIO /RL_A 470

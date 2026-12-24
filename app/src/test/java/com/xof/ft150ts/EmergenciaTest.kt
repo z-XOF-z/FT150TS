@@ -38,8 +38,8 @@ class EmergenciaTest {
 
     @Test
     fun mensaje() {
-        val m = ReglasSos.mensaje("Andrew", Triple(19.432608, -99.133209, 12f), 0L, prueba = false)
-        assertTrue(m.contains("Andrew"))
+        val m = ReglasSos.mensaje("XOF", Triple(19.432608, -99.133209, 12f), 0L, prueba = false)
+        assertTrue(m.contains("XOF"))
         assertTrue(m.contains("https://maps.google.com/?q=19.432608,-99.133209"))
         assertTrue(m.contains("±12 m"))
         assertFalse(m.contains("PRUEBA"))

@@ -53,7 +53,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Tablero "Racing Morado" (v3.10): recreación fiel del concepto de Andrew (el morado con "145 · 3 GEAR", junto con su
+ * Tablero "Racing Morado" (v3.10): recreación fiel del concepto de XOF (el morado con "145 · 3 GEAR", junto con su
  * especificación: fondo #080510, primario #C42CFF, secundario #8D37FF, acento #FF45E8, texto #F7F2FF, apagado #A69AB8).
  *
  * Pantalla completa (sin el riel de accesos):

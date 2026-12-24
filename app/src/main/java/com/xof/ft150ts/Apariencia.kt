@@ -20,7 +20,7 @@ enum class TemaApp {
 }
 /** Diseño del tablero (independiente del tema). v3.5: Pista, Minimal, Telemetría y Bento. */
 enum class EstiloTablero { LCD, RACE, VFD, ANILLO, CLASICO, PISTA, MINIMAL, TELEMETRIA, BENTO, SUPERBIKE, F1, ARRANCON, RALLY, ARCADE, UNIVERSAL,
-    // v3.10: recreación fiel del concepto morado de Andrew ("145 · 3 GEAR")
+    // v3.10: recreación fiel del concepto morado de XOF ("145 · 3 GEAR")
     MORADO,
     // v3.10: concepto de telemetría morada ("168 · 5")
     TELEMETRIA_MORADA,

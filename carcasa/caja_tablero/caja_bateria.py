@@ -1,7 +1,7 @@
 """
 Porta-batería desmontable para la caja FT150TS (accesorio aparte).
 
-Batería medida por Andrew: pila LiPo "103465" de 55.0 x 32.2 x 20.8 mm, con cables y conector en un extremo.
+Batería medida por XOF: pila LiPo "103465" de 55.0 x 32.2 x 20.8 mm, con cables y conector en un extremo.
 - Se atornilla a la pared trasera (+Y) de la charola con 2 tornillos M3x12 + tuerca (agujeros a +-56 mm).
 - El cable entra a la caja por la ventana de cables de la charola (el paso del cable queda enfrente).
 - Si no cabe junto a la caja, se monta en otro lado: la pestaña trae 2 agujeros (para pared vertical)

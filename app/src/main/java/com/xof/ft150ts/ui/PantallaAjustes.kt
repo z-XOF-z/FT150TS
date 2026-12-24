@@ -319,7 +319,7 @@ private fun SeccionApariencia() {
             "Racing Morado, Telemetría Morada y Dual Neón toman el tono de tu color de acento (con sus mismos brillos). " +
                 "Las alertas siguen en rojo y la batería en verde. Apagado: exactos como tus conceptos.",
             Apariencia.tablerosConAcento) { Apariencia.ponerTablerosConAcento(it) }
-        // v3.10: recreación fiel del concepto morado de Andrew
+        // v3.10: recreación fiel del concepto morado de XOF
         OpcionVisual(
             "Racing Morado", "Tu concepto: 145 · 3 GEAR · pantalla completa · nuevo",
             Apariencia.estiloTablero == EstiloTablero.MORADO, { Apariencia.ponerEstiloTablero(EstiloTablero.MORADO) },

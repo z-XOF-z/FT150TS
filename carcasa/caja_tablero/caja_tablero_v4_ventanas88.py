@@ -46,7 +46,7 @@ ventana_largo = 88.0
 usb_y = (-13.0, 7.0)                      # USB del ESP32 en la pared izquierda (coordenadas de la caja)
 usb_z1 = poste_alto + pcb_t + 15.0
 
-# Birlos del asiento M6 (medidos por Andrew: a lo ancho 110 con cinta y 108.1 con vernier (puntas entre centro y orilla) -> ~105-106 entre centros; a lo largo 44.1 mm por dentro y 55.4 por fuera con vernier -> 49.8 entre centros)
+# Birlos del asiento M6 (medidos por XOF: a lo ancho 110 con cinta y 108.1 con vernier (puntas entre centro y orilla) -> ~105-106 entre centros; a lo largo 44.1 mm por dentro y 55.4 por fuera con vernier -> 49.8 entre centros)
 birlo_x = 53.0            # +-53 mm (106 entre centros); con la ranura de +-3 entran de 100 a 112
 birlo_y = 24.9            # +-24.9 mm a lo largo (eje Y), medido con vernier
 ranura = (6.6 + 6.0, 6.6 + 3.0)    # M6: +-3 mm a lo ancho (la medida ancha no quedó exacta) y +-1.5 mm a lo largo

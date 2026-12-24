@@ -92,7 +92,7 @@ vent_sep = 7.0
 # ============================================================
 # Bola del soporte instalado. Estándar RAM: B = 1" (25.4 mm, el más común en soportes de manubrio para
 # teléfono), C = 1.5" (38.1 mm). MEDIR la tuya con vernier y cambiar aquí.
-bola_d = 25.4            # mm — escaneo 3D de la moto: 25.5 mm (ajuste de esfera); vernier de Andrew: 24.5. Estándar RAM B = 25.4. El socket aprieta ±1 mm
+bola_d = 25.4            # mm — escaneo 3D de la moto: 25.5 mm (ajuste de esfera); vernier de XOF: 24.5. Estándar RAM B = 25.4. El socket aprieta ±1 mm
 bola_holgura = 0.2       # mm (radio del hueco = radio de la bola + esto)
 cuello_d = 15.0          # mm hueco para el cuello de la bola (el cuello de un RAM B mide ~11–13 mm)
 socket_pared = 4.0       # mm de material alrededor de la bola

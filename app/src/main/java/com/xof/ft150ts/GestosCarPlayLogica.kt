@@ -5,7 +5,7 @@ import kotlin.math.abs
 /*
  * Parte pura de los gestos de CarPlay (sin Android, se prueba en GestosCarPlayTest).
  * CarPlay es un video del iPhone: FT150TS no sabe en qué página está. Se averigua mirando unos pocos pixeles
- * (medido en el POCO F4 con el CarPlay de Andrew, iOS 26):
+ * (medido en el POCO F4 con el CarPlay de XOF, iOS 26):
  *  - Botón de la esquina del dock (abajo a la izquierda): CUADRO en las páginas de inicio (Widgets y Apps),
  *    CUADRÍCULA en el mapa o dentro de una app.
  *  - Puntitos de página (solo en las páginas de Apps): el activo es el de más contraste.
