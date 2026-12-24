@@ -85,6 +85,19 @@ class LogicaTarjetaTest {
         assertEquals(30, c.cadaMin)
         assertEquals("", Protocolo.parseCasa("{\"casa\":1,\"ssid\":\"\",\"clave\":0,\"tg\":0,\"chat\":\"0\",\"cada\":15,\"con\":0}")!!.chat)
         assertNull(Protocolo.parseCasa("{\"fw\":\"v1.6\"}"))
+        // Firmware viejo: no sabe del bot compartido
+        assertNull(c.botEnS3)
+        assertNull(c.paquetesCasa)
+    }
+
+    @Test
+    fun casaConLaS3DelCuarto() {
+        val c = Protocolo.parseCasa("{\"casa\":1,\"ssid\":\"MiRed\",\"clave\":1,\"tg\":1,\"chat\":\"1\",\"cada\":15,\"con\":1,\"s3\":1,\"en\":42}")!!
+        assertEquals(true, c.botEnS3)
+        assertEquals(42L, c.paquetesCasa)
+        val sinS3 = Protocolo.parseCasa("{\"casa\":1,\"ssid\":\"MiRed\",\"clave\":1,\"tg\":1,\"chat\":\"1\",\"cada\":15,\"con\":0,\"s3\":0,\"en\":0}")!!
+        assertEquals(false, sinS3.botEnS3)
+        assertEquals(0L, sinS3.paquetesCasa)
     }
 
     @Test

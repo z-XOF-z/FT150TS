@@ -242,3 +242,26 @@ class LogicaCarPlayTest {
         assertEquals(null, ProtocoloCarPlay.leerVentana(""))
     }
 }
+
+class LogicaDiPlayTest {
+    private val lista = """[
+      {"tag_name":"v0.2.21","draft":false,"prerelease":true,"assets":[{"name":"DiPlay-0.2.21.apk"}]},
+      {"tag_name":"v0.2.22","draft":false,"prerelease":true,"assets":[{"name":"DiPlay-0.2.22.apk"},{"name":"SHA256SUMS.txt"}]},
+      {"tag_name":"v0.3.0","draft":true,"prerelease":true,"assets":[{"name":"DiPlay-0.3.0.apk"}]},
+      {"tag_name":"v0.2.23","draft":false,"prerelease":true,"assets":[{"name":"DiPlay-0.2.23-source.zip"}]}
+    ]"""
+
+    @Test fun eligeLaMasNuevaConApk() {
+        // El borrador y el release sin APK no cuentan
+        assertEquals("v0.2.22", LogicaDiPlay.ultimaVersion(lista))
+        assertEquals(null, LogicaDiPlay.ultimaVersion("[]"))
+    }
+
+    @Test fun avisaSoloSiEsMasNueva() {
+        assertTrue(LogicaDiPlay.hayNueva("v0.2.22", "0.2.16"))
+        assertFalse(LogicaDiPlay.hayNueva("v0.2.22", "0.2.22"))
+        assertFalse(LogicaDiPlay.hayNueva("v0.2.21", "0.2.22"))
+        assertFalse(LogicaDiPlay.hayNueva(null, "0.2.16"))
+        assertFalse(LogicaDiPlay.hayNueva("v0.2.22", ""))
+    }
+}

@@ -122,7 +122,7 @@
   #include "tamaxof_moto.h"        // copia de llavero/moto (la pone llavero/generar_secreto.py junto con la clave)
 #endif
 
-#define FW_VERSION "v1.8"
+#define FW_VERSION "v1.9"
 
 // ================================================================
 // 1) TAMAÑOS Y TIPOS
@@ -4811,9 +4811,12 @@ void casaComando(const String& linea, const String& low, Print& out) {
   if (c1 == "") {
     char ssid[40];
     textoSeguro(ssid, sizeof ssid, g_casa.ssid);
-    out.printf("{\"casa\":1,\"ssid\":\"%s\",\"clave\":%d,\"tg\":%d,\"chat\":\"%lld\",\"cada\":%u,\"con\":%d}\n", ssid,
+    // v1.9: s3 = 1 si la S3 del cuarto (ESP32 Home) lee el bot y nos pasa las órdenes; en = paquetes de estado
+    // mandados a la casa por ESP-NOW (sube cada vez que la tarjeta se conecta a tu WiFi)
+    out.printf("{\"casa\":1,\"ssid\":\"%s\",\"clave\":%d,\"tg\":%d,\"chat\":\"%lld\",\"cada\":%u,\"con\":%d,\"s3\":%d,\"en\":%lu}\n", ssid,
                g_casa.clave[0] ? 1 : 0, g_casa.token[0] ? 1 : 0, (long long)g_casa.chat, g_casa.cadaMin,
-               WiFi.status() == WL_CONNECTED ? 1 : 0);   // las claves nunca salen de la tarjeta
+               WiFi.status() == WL_CONNECTED ? 1 : 0,   // las claves nunca salen de la tarjeta
+               g_s3Ip != 0 ? 1 : 0, (unsigned long)g_motoCont);
     return;
   }
   if (c1 == "ssid" || c1 == "clave") {

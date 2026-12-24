@@ -15,6 +15,8 @@ enum class TemaApp {
     AURORA, BLOQUE, ARCILLA, CYBER, SYNTH, SUIZO, BENTO, NOCHE_ROJA, ORGANICO, MEMPHIS, DECO, PISTA, MEZCLA,
     // v3.10: el morado del tablero Racing en toda la app
     RACING,
+    // v3.13: Panel MAX, Liquid Glass, Material 3 Expressive, Terminal, Bauhaus y Cabina
+    PANEL, LIQUIDO, EXPRESIVO, TERMINAL, BAUHAUS, CABINA,
 }
 /** Diseño del tablero (independiente del tema). v3.5: Pista, Minimal, Telemetría y Bento. */
 enum class EstiloTablero { LCD, RACE, VFD, ANILLO, CLASICO, PISTA, MINIMAL, TELEMETRIA, BENTO, SUPERBIKE, F1, ARRANCON, RALLY, ARCADE, UNIVERSAL,

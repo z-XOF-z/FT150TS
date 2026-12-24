@@ -109,6 +109,13 @@ internal fun SeccionCasa() {
             Dato("WiFi de casa", if (e.ssid.isBlank()) "sin poner" else e.ssid + if (e.clave) " · con clave" else " · sin clave")
             Dato("Telegram", if (e.telegram && e.chat.isNotBlank()) "listo · chat ${e.chat}" else "sin poner")
             Dato("Revisa cada", "${e.cadaMin} min (dormida)")
+            // Firmware v1.9: bot compartido con la S3 del cuarto y estado de la moto a la casa por ESP-NOW
+            e.botEnS3?.let { s3 ->
+                Dato("Quién lee el bot", if (s3) "la S3 del cuarto (ESP32 Home)" else "la tarjeta, directo")
+            }
+            e.paquetesCasa?.let { n ->
+                Dato("Estado a la casa", if (n > 0) "$n avisos por ESP-NOW" else "aún no conecta a tu WiFi")
+            }
         }
 
         EtiquetaPixel("1 · wifi de tu casa", Paleta.lima, 7.sp)

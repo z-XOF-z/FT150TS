@@ -162,6 +162,10 @@ data class CasaEstado(
     val chat: String = "",
     val cadaMin: Int = 15,
     val conectada: Boolean = false,
+    /** Firmware v1.9+: true = la S3 del cuarto lee el bot de Telegram por la tarjeta; null = firmware viejo. */
+    val botEnS3: Boolean? = null,
+    /** Firmware v1.9+: paquetes de estado que la tarjeta mandó a la casa por ESP-NOW; null = firmware viejo. */
+    val paquetesCasa: Long? = null,
 )
 
 /** Un archivo de registros en la SD de la tarjeta ("sd lista"). */
@@ -390,6 +394,8 @@ object Protocolo {
             chat = o.optString("chat", "").takeIf { it != "0" } ?: "",
             cadaMin = o.optInt("cada", 15),
             conectada = o.optInt("con", 0) == 1,
+            botEnS3 = if (o.has("s3")) o.optInt("s3", 0) == 1 else null,
+            paquetesCasa = if (o.has("en")) o.optLong("en", 0) else null,
         )
     } catch (e: Exception) {
         null

@@ -259,7 +259,7 @@ object Actualizador {
         throw IllegalStateException("Demasiadas redirecciones")
     }
 
-    private fun leerTexto(url: String): String = abrir(url).let { c ->
+    internal fun leerTexto(url: String): String = abrir(url).let { c ->
         try { c.inputStream.bufferedReader().use { it.readText().take(1_000_000) } } finally { c.disconnect() }
     }
 

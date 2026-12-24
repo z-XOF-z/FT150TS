@@ -429,6 +429,22 @@ private fun DialogoCarPlay(estado: EstadoCarPlay, rectMapa: android.graphics.Rec
                         diplay.confiable -> "Tu copia (confiable)"
                         else -> "Desconocida"
                     }, if (diplay.confiable) Paleta.texto else Paleta.rojo)
+                    // v3.13: ¿hay DiPlay más nuevo en GitHub? (se actualiza desde DiPlay → About, que revisa el SHA-256)
+                    val ultima by com.xof.ft150ts.DiPlayNovedades.ultima.collectAsStateWithLifecycle()
+                    LaunchedEffect(Unit) { com.xof.ft150ts.DiPlayNovedades.revisar() }
+                    if (com.xof.ft150ts.LogicaDiPlay.hayNueva(ultima, diplay.version)) {
+                        Dato("Nueva versión", "${ultima!!.removePrefix("v")} disponible", Paleta.ambar)
+                        Text("Mismo certificado que la tuya: se instala encima sin perder el emparejamiento con el iPhone. " +
+                            "En DiPlay → About → Check for updates (revisa el SHA-256) o bájala del release.",
+                            color = Paleta.textoSec, fontSize = 11.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            BotonDeportivo("Abrir DiPlay", { CarPlay.abrirDiPlay(ctx) }, Modifier.weight(1f), tamanoTexto = 11.sp)
+                            BotonDeportivo("Ver release", { CarPlay.abrirDescarga(ctx) }, Modifier.weight(1f),
+                                primario = false, tamanoTexto = 11.sp)
+                        }
+                    } else if (ultima != null) {
+                        Dato("Versión", "al día", Paleta.verde)
+                    }
                 }
 
                 // ---- Modo de pantalla ----
@@ -465,7 +481,9 @@ private fun DialogoCarPlay(estado: EstadoCarPlay, rectMapa: android.graphics.Rec
                         }, Modifier.fillMaxWidth(), primario = false, tamanoTexto = 11.sp)
                     }
                     Text("Si CarPlay sale en pantalla completa es porque ya estaba abierto así: ciérralo en Recientes (la " +
-                        "sesión sigue en DiPlay) y vuelve a tocar CarPlay.", color = Paleta.textoSec, fontSize = 11.sp)
+                        "sesión sigue en DiPlay) y vuelve a tocar CarPlay. Con DiPlay 0.2.22 o más nueva también puedes " +
+                        "probar DiPlay → Advanced → \"Keep CarPlay in launcher card\" (experimental): CarPlay se queda en " +
+                        "la ventana de DiPlay en lugar de abrir otra a pantalla completa.", color = Paleta.textoSec, fontSize = 11.sp)
                 }
                 if (modo == ModoCarPlay.PESTANA) {
                     val tam by CarPlay.tamano.collectAsStateWithLifecycle()

@@ -80,10 +80,16 @@ fun Modifier.panelEstilo(e: EstiloTema, forma: Shape, conBorde: Boolean, neon: B
     if (neon) m = m.resplandor(forma, acento)
     if (conBorde && e.deco == DecoEstilo.NEON) m = m.resplandor(forma, a2)
     if (conBorde && e.deco == DecoEstilo.ARCILLA) m = m.sombraArcilla(forma)
+    if (conBorde && e.deco == DecoEstilo.SOMBRA_DURA) m = m.sombraDura(forma, a2)
     m = m.clip(forma).background(
         when (e.deco) {
             DecoEstilo.VIDRIO -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.11f), Color.White.copy(alpha = 0.04f)))
             DecoEstilo.ARCILLA -> Brush.verticalGradient(listOf(Color(e.superficie2), Color(e.superficie)))
+            // Mosaico de MAX: degradado en diagonal (linear-gradient 160°) de la superficie clara a la oscura
+            DecoEstilo.MOSAICO -> Brush.linearGradient(listOf(Color(e.superficie2), Color(e.superficie)))
+            // Vidrio líquido: casi transparente, un poco más claro arriba (deja ver el fondo con cáusticas)
+            DecoEstilo.LIQUIDO -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.03f)))
+            DecoEstilo.TONAL -> Brush.verticalGradient(listOf(Color(e.superficie2), Color(e.superficie)))
             else -> Brush.verticalGradient(listOf(Color(e.superficie), Color(e.superficie)))
         }
     )
@@ -94,6 +100,10 @@ fun Modifier.panelEstilo(e: EstiloTema, forma: Shape, conBorde: Boolean, neon: B
             DecoEstilo.VIDRIO -> m.border(e.bordeDp.dp,
                 Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.38f), Color.White.copy(alpha = 0.06f))), forma)
             DecoEstilo.NEON -> m.border(e.bordeDp.dp, a2.copy(alpha = 0.85f), forma)
+            // Filo de vidrio: brilla arriba a la izquierda y se apaga abajo a la derecha
+            DecoEstilo.LIQUIDO -> m.border(e.bordeDp.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.55f),
+                Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.22f))), forma)
+            DecoEstilo.MOSAICO -> m.border(e.bordeDp.dp, Color.White.copy(alpha = 0.13f), forma)
             else -> m.border(e.bordeDp.dp, Color(e.borde), forma)
         }
     }
@@ -109,6 +119,13 @@ private fun Modifier.sombraArcilla(forma: Shape): Modifier = drawWithCache {
         translate(d2 * 0.4f, d2) { drawPath(p, Color.Black.copy(alpha = 0.22f)) }
         translate(d1 * 0.4f, d1) { drawPath(p, Color.Black.copy(alpha = 0.35f)) }
     }
+}
+
+/** Sombra sólida corrida abajo a la derecha (Bauhaus): sin desenfoque, del color secundario. */
+private fun Modifier.sombraDura(forma: Shape, color: Color): Modifier = drawWithCache {
+    val p = Path().apply { addOutline(forma.createOutline(size, layoutDirection, this@drawWithCache)) }
+    val d = 5.dp.toPx()
+    onDrawBehind { translate(d, d) { drawPath(p, color.copy(alpha = 0.9f)) } }
 }
 
 /** Adorno de la tarjeta encima del contenido (o detrás, si estorbaría a los números). */
@@ -228,8 +245,106 @@ internal fun construirDeco(
                 cuadros.forEach { drawRect(Color.White.copy(alpha = 0.55f), it, Size(cuadro, cuadro)) }
             }
         }
+        DecoEstilo.MOSAICO -> {
+            // radial-gradient(120% 90% at 50% 0%, #ffffff1c, transparent 60%) + filo de luz interior arriba
+            val luz = Brush.radialGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent),
+                center = Offset(w / 2, 0f), radius = maxOf(w * 0.75f, h * 0.6f))
+            val r = e.radio.dp.toPx().coerceAtMost(w / 3)
+            return@with {
+                drawRect(luz)
+                drawLine(Color.White.copy(alpha = 0.13f), Offset(r, 0.75f), Offset(w - r, 0.75f), 1.dp.toPx())
+            }
+        }
+        DecoEstilo.LIQUIDO -> {
+            // Filo especular que dobla la esquina de arriba a la izquierda, reflejo tenue abajo y lente de luz adentro
+            val r = (e.radio.dp.toPx()).coerceAtMost(minOf(w, h) / 2)
+            val filo = Path().apply {
+                moveTo(1.5f, h * 0.45f)
+                lineTo(1.5f, r)
+                quadraticTo(1.5f, 1.5f, r, 1.5f)
+                lineTo(w * 0.62f, 1.5f)
+            }
+            val reflejo = Path().apply { moveTo(w * 0.55f, h - 1.5f); lineTo(w - r, h - 1.5f); quadraticTo(w - 1.5f, h - 1.5f, w - 1.5f, h - r) }
+            val lente = Brush.radialGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent),
+                center = Offset(w * 0.3f, h * 0.15f), radius = maxOf(w, h) * 0.55f)
+            val brillo = Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.75f), Color.White.copy(alpha = 0.05f)), endX = w * 0.62f)
+            return@with {
+                drawRect(lente)
+                drawPath(filo, brillo, style = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(reflejo, Color.White.copy(alpha = 0.22f), style = Stroke(1.dp.toPx(), cap = StrokeCap.Round))
+            }
+        }
+        DecoEstilo.TONAL -> {
+            // Una forma grande del acento que se sale por la esquina (las "formas" de M3 Expressive)
+            val rr = minOf(w, h) * 0.55f
+            val c = Offset(w - rr * 0.35f, rr * 0.25f)
+            val galleta = galleta(c, rr, 9)
+            return@with { drawPath(galleta, acento.copy(alpha = 0.10f)) }
+        }
+        DecoEstilo.TERMINAL -> {
+            val l = 12.dp.toPx()
+            val g = 2.dp.toPx()
+            val esquina = Path().apply { moveTo(g, g + l); lineTo(g, g); lineTo(g + l, g) }
+            val cw = 7.dp.toPx()
+            val ch = 11.dp.toPx()
+            val m = 8.dp.toPx()
+            return@with {
+                drawPath(esquina, acento, style = Stroke(g, cap = StrokeCap.Square))
+                if (w > 90.dp.toPx() && h > 40.dp.toPx()) drawRect(acento.copy(alpha = 0.55f), Offset(w - m - cw, h - m - ch), Size(cw, ch))
+            }
+        }
+        DecoEstilo.SOMBRA_DURA -> {
+            val rr = 7.dp.toPx()
+            val azul = Color(e.borde)
+            return@with {
+                if (w > 80.dp.toPx()) {
+                    drawCircle(acento, rr, Offset(w - rr - 8.dp.toPx(), rr + 8.dp.toPx()))
+                    drawRect(azul, Offset(w - 2 * rr - 8.dp.toPx() - 14.dp.toPx(), 8.dp.toPx()), Size(rr * 1.2f, rr * 2))
+                }
+            }
+        }
+        DecoEstilo.CORCHETES -> {
+            val l = 10.dp.toPx()
+            val m = 3.dp.toPx()
+            val c = Path().apply {
+                moveTo(m, m + l); lineTo(m, m); lineTo(m + l, m)
+                moveTo(w - m - l, m); lineTo(w - m, m); lineTo(w - m, m + l)
+                moveTo(w - m, h - m - l); lineTo(w - m, h - m); lineTo(w - m - l, h - m)
+                moveTo(m + l, h - m); lineTo(m, h - m); lineTo(m, h - m - l)
+            }
+            // Marcas de escala arriba, cada 8 dp, más largas cada 5
+            val marcas = Path()
+            if (w > 120.dp.toPx()) {
+                val paso = 8.dp.toPx()
+                var x = m + l + paso
+                var i = 0
+                while (x < w - m - l - paso) {
+                    marcas.moveTo(x, m); marcas.lineTo(x, m + if (i % 5 == 0) 6.dp.toPx() else 3.dp.toPx())
+                    x += paso; i++
+                }
+            }
+            return@with {
+                drawPath(c, acento, style = Stroke(1.5.dp.toPx()))
+                drawPath(marcas, acento.copy(alpha = 0.35f), style = Stroke(1.dp.toPx()))
+            }
+        }
         else -> return@with {}
     }
+}
+
+/** Forma "galleta" (círculo con [n] ondas suaves), como las de la biblioteca de formas de Material 3 Expressive. */
+internal fun galleta(c: Offset, r: Float, n: Int): Path {
+    val p = Path()
+    val pasos = 96
+    for (k in 0..pasos) {
+        val a = k * 2 * Math.PI / pasos
+        val rr = r * (1f + 0.07f * cos(n * a).toFloat())
+        val x = c.x + (rr * cos(a)).toFloat()
+        val y = c.y + (rr * sin(a)).toFloat()
+        if (k == 0) p.moveTo(x, y) else p.lineTo(x, y)
+    }
+    p.close()
+    return p
 }
 
 // ---------------- Fondo ----------------
@@ -368,6 +483,73 @@ internal fun construirFondo(e: EstiloTema, tam: Size, d: Density, acento: Color)
             val g = Brush.verticalGradient(listOf(Color(0xFF101014), Color.Black))
             return@with { drawRect(g) }
         }
+        FondoEstilo.PUNTOS -> {
+            // Rejilla de puntos de 1.2 dp cada 14 dp (una sola llamada a drawPoints)
+            val paso = 14.dp.toPx()
+            val pts = ArrayList<Offset>()
+            var y = paso / 2
+            while (y < h) { var x = paso / 2; while (x < w) { pts.add(Offset(x, y)); x += paso }; y += paso }
+            val v = Brush.radialGradient(listOf(acento.copy(alpha = 0.06f), Color.Transparent), center = Offset(w * 0.2f, h * 0.1f), radius = maxOf(w, h) * 0.6f)
+            return@with {
+                drawRect(v)
+                drawPoints(pts, androidx.compose.ui.graphics.PointMode.Points, Color.White.copy(alpha = 0.07f),
+                    strokeWidth = 1.2.dp.toPx(), cap = StrokeCap.Round)
+            }
+        }
+        FondoEstilo.CAUSTICA -> {
+            val r = maxOf(w, h)
+            val b1 = Brush.radialGradient(listOf(acento.copy(alpha = 0.16f), Color.Transparent), center = Offset(w * 0.18f, h * 0.22f), radius = r * 0.45f)
+            val b2 = Brush.radialGradient(listOf(a2.copy(alpha = 0.14f), Color.Transparent), center = Offset(w * 0.82f, h * 0.78f), radius = r * 0.5f)
+            val arco = Path().apply {
+                moveTo(-w * 0.1f, h * 0.65f)
+                cubicTo(w * 0.25f, h * 0.35f, w * 0.6f, h * 0.95f, w * 1.1f, h * 0.55f)
+            }
+            return@with {
+                drawRect(b1); drawRect(b2)
+                drawPath(arco, Color.White.copy(alpha = 0.05f), style = Stroke(18.dp.toPx(), cap = StrokeCap.Round))
+                drawPath(arco, Color.White.copy(alpha = 0.06f), style = Stroke(1.5.dp.toPx()))
+            }
+        }
+        FondoEstilo.GEOMETRIA -> {
+            val m = min(w, h)
+            val medio = Path().apply {
+                val c = Offset(w * 0.86f, h)
+                arcTo(androidx.compose.ui.geometry.Rect(c, m * 0.32f), 180f, 180f, false); close()
+            }
+            return@with {
+                drawCircle(acento.copy(alpha = 0.10f), m * 0.22f, Offset(w * 0.08f, h * 0.12f))
+                drawPath(medio, a2.copy(alpha = 0.10f))
+                drawRect(Color(e.borde).copy(alpha = 0.10f), Offset(w * 0.55f, 0f), Size(m * 0.05f, h * 0.45f))
+                drawLine(Color.White.copy(alpha = 0.05f), Offset(0f, h * 0.72f), Offset(w, h * 0.72f), 2.dp.toPx())
+            }
+        }
+        FondoEstilo.RETICULA -> {
+            val c = Offset(w * 0.5f, h * 0.55f)
+            val m = min(w, h)
+            val marcas = Path()
+            for (i in 0 until 72) {
+                val a = i * Math.PI / 36
+                val r1 = m * 0.46f
+                val r2 = r1 + if (i % 6 == 0) 10.dp.toPx() else 4.dp.toPx()
+                marcas.moveTo(c.x + (r1 * cos(a)).toFloat(), c.y + (r1 * sin(a)).toFloat())
+                marcas.lineTo(c.x + (r2 * cos(a)).toFloat(), c.y + (r2 * sin(a)).toFloat())
+            }
+            return@with {
+                for (k in 1..3) drawCircle(acento.copy(alpha = 0.05f), m * 0.15f * k, c, style = Stroke(1.dp.toPx()))
+                drawPath(marcas, acento.copy(alpha = 0.08f), style = Stroke(1.dp.toPx()))
+                drawLine(acento.copy(alpha = 0.06f), Offset(0f, c.y), Offset(w, c.y), 1.dp.toPx())
+                drawLine(acento.copy(alpha = 0.06f), Offset(c.x, 0f), Offset(c.x, h), 1.dp.toPx())
+            }
+        }
+        FondoEstilo.GALLETA -> {
+            val m = maxOf(w, h)
+            val g1 = galleta(Offset(w * 0.95f, h * 0.05f), m * 0.28f, 8)
+            val g2 = galleta(Offset(w * 0.02f, h * 1.0f), m * 0.2f, 12)
+            return@with {
+                drawPath(g1, acento.copy(alpha = 0.07f))
+                drawPath(g2, a2.copy(alpha = 0.06f))
+            }
+        }
     }
 }
 
@@ -384,6 +566,7 @@ internal fun DrawScope.vistaEstilo(e: EstiloTema) {
         val t = Size(tw, th)
         val outline = Path().apply { addOutline(forma.createOutline(t, layoutDirection, this@vistaEstilo)) }
         translate(x, y) {
+            if (e.deco == DecoEstilo.SOMBRA_DURA) translate(4f, 4f) { drawPath(outline, Color(e.acento2)) }
             drawPath(outline, Color(e.superficie).let { if (it.alpha < 0.5f) Color.White.copy(alpha = 0.10f) else it })
             if (e.bordeDp > 0f && e.deco !in setOf(DecoEstilo.GLITCH, DecoEstilo.PUNTEADO, DecoEstilo.DOBLE_FILETE)) {
                 drawPath(outline, if (e.deco == DecoEstilo.NEON) Color(e.acento2) else Color(e.borde), style = Stroke(e.bordeDp.dp.toPx().coerceAtMost(2.5f)))

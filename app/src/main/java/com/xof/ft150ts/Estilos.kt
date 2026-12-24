@@ -26,6 +26,13 @@ enum class DecoEstilo {
     PUNTEADO,         // borde punteado y un garabato en la esquina (memphis)
     DOBLE_FILETE,     // doble línea dorada y abanico en las esquinas (art déco)
     LIBREA,           // franjas de carreras y cuadros (pista)
+    // v3.13
+    MOSAICO,          // degradado en diagonal y luz arriba, como los mosaicos de MAX Pantalla
+    LIQUIDO,          // vidrio líquido: filo de luz que se dobla en la esquina y reflejo abajo (iOS 26 / CarPlay)
+    TONAL,            // contenedor tonal con una forma grande del acento (Material 3 Expressive)
+    TERMINAL,         // corchete de esquina y cursor de bloque (terminal en OLED)
+    SOMBRA_DURA,      // sombra sólida corrida y un círculo de color (Bauhaus)
+    CORCHETES,        // corchetes en las cuatro esquinas y marcas de escala (HUD de cabina)
 }
 
 /** Fondo de toda la app. */
@@ -40,6 +47,12 @@ enum class FondoEstilo {
     ABANICO,          // abanico art déco desde abajo
     CUADROS,          // bandera a cuadros y franjas de velocidad
     DEGRADADO,        // degradado muy suave (bento)
+    // v3.13
+    PUNTOS,           // rejilla de puntos (matriz de LEDs / terminal)
+    CAUSTICA,         // luz que pasa por vidrio: dos lentes suaves y un arco brillante
+    GEOMETRIA,        // círculo, medio círculo y barra (Bauhaus)
+    RETICULA,         // retícula de mira con anillos y marcas (HUD de cabina)
+    GALLETA,          // forma "galleta" de Material 3 Expressive en una esquina
 }
 
 /**
@@ -109,8 +122,38 @@ object Estilos {
         0xFFC42CFF, 0xFFFF45E8, 0xFF0E0819, 0xFF170D26, 0xFF8D37FF,
         FormaEstilo.REDONDA, 14f, 1.5f, DecoEstilo.NEON, FondoEstilo.NEGRO, "concepto racing HUD de Andrew")
 
-    /** Los temas fijos, en el orden de Ajustes. */
-    val TODOS = listOf(RACING, AURORA, BLOQUE, ARCILLA, CYBER, SYNTH, SUIZO, BENTO, NOCHE_ROJA, ORGANICO, MEMPHIS, DECO, PISTA)
+    // ---------------- v3.13: estilos nuevos ----------------
+    // Del catálogo de UI UX Pro Max 2.13 (liquid-glass, material-3-expressive, terminal-cli, bauhaus, hud-sci-fi-fui) y
+    // del panel de escritorio de MAX Pantalla (ESP32 Home). Todos sobre negro AMOLED y dibujados una vez por tamaño.
+
+    /** El look de MAX Pantalla: tarjetas casi negras, mosaicos con degradado y el cian de la casa. */
+    val PANEL = EstiloTema("PANEL", "Panel MAX", "Como tu MAX Pantalla",
+        0xFF38BDF8, 0xFF4ADE80, 0xFF07090D, 0xFF121A2B, 0xFF1C2330,
+        FormaEstilo.REDONDA, 14f, 1.5f, DecoEstilo.MOSAICO, FondoEstilo.NEGRO, "MAX Pantalla (panel de escritorio)")
+    /** Liquid Glass: el material de iOS 26 y del CarPlay nuevo, para que la pestaña Auto y la app se vean iguales. */
+    val LIQUIDO = EstiloTema("LIQUIDO", "Líquido", "Vidrio de iOS 26 y CarPlay",
+        0xFF64D2FF, 0xFFBF5AF2, 0x14FFFFFF, 0x22FFFFFF, 0x55FFFFFF,
+        FormaEstilo.PILDORA, 26f, 1f, DecoEstilo.LIQUIDO, FondoEstilo.CAUSTICA, "liquid-glass (Apple, 2025-26)")
+    /** Material 3 Expressive: contenedores con tinte, esquinas muy redondas y una forma grande que contrasta. */
+    val EXPRESIVO = EstiloTema("EXPRESIVO", "Expresivo", "Material 3 Expressive",
+        0xFFFFB59A, 0xFFB8C4FF, 0xFF2A1A15, 0xFF3A251E, 0x00000000,
+        FormaEstilo.REDONDA, 30f, 0f, DecoEstilo.TONAL, FondoEstilo.GALLETA, "material-3-expressive (Android 16)")
+    /** Terminal: verde fósforo sobre negro puro, rejilla de puntos y cursor de bloque. */
+    val TERMINAL = EstiloTema("TERMINAL", "Terminal", "Verde fósforo en OLED",
+        0xFF39FF88, 0xFF1F8F4E, 0xFF020604, 0xFF07120B, 0xFF124A2A,
+        FormaEstilo.RECTA, 0f, 1f, DecoEstilo.TERMINAL, FondoEstilo.PUNTOS, "terminal-cli (mobile)")
+    /** Bauhaus: amarillo, rojo y azul primarios, sombras sólidas y geometría. */
+    val BAUHAUS = EstiloTema("BAUHAUS", "Bauhaus", "Geometría y primarios",
+        0xFFFFC53D, 0xFFE63B2E, 0xFF111111, 0xFF1B1B1B, 0xFF2F6BFF,
+        FormaEstilo.RECTA, 0f, 2f, DecoEstilo.SOMBRA_DURA, FondoEstilo.GEOMETRIA, "bauhaus")
+    /** Cabina: HUD de aviónica en ámbar con corchetes, escala y retícula. */
+    val CABINA = EstiloTema("CABINA", "Cabina", "HUD de aviónica",
+        0xFFFFB000, 0xFF35E0C8, 0xFF0A0904, 0xFF15120A, 0xFF4A3A10,
+        FormaEstilo.ESCALON, 8f, 1f, DecoEstilo.CORCHETES, FondoEstilo.RETICULA, "hud-sci-fi-fui (glass cockpit)")
+
+    /** Los temas fijos, en el orden de Ajustes (los nuevos primero, para encontrarlos). */
+    val TODOS = listOf(PANEL, LIQUIDO, EXPRESIVO, TERMINAL, BAUHAUS, CABINA,
+        RACING, AURORA, BLOQUE, ARCILLA, CYBER, SYNTH, SUIZO, BENTO, NOCHE_ROJA, ORGANICO, MEMPHIS, DECO, PISTA)
 
     /** Busca un tema fijo por su id (el nombre del TemaApp). */
     fun porId(id: String): EstiloTema? = TODOS.firstOrNull { it.id == id }
